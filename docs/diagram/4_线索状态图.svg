@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="540" viewBox="0 0 1180 540">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#2b3a55"/></marker><marker id="dep" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#2b3a55"/></marker><marker id="real" markerWidth="14" markerHeight="14" refX="12" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#ffffff" stroke="#2b3a55" stroke-width="1.2"/></marker></defs>
+<rect x="0" y="0" width="1180" height="540" fill="#ffffff"/>
+<text x="590.0" y="36" font-size="18" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="bold" fill="#22314a" text-anchor="middle">线索生命周期状态图（含公海回收与转派）</text>
+
+<circle cx="60" cy="190" r="12" fill="#2b3a55"/>
+<rect x="140" y="150" width="210" height="80" rx="40.0" fill="#eaf1fb" stroke="#2b3a55" stroke-width="1.5"/>
+<text x="245.0" y="188.0" font-size="14" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="bold" fill="#22314a" text-anchor="middle">已分配</text>
+<text x="245.0" y="206.0" font-size="11" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#5a6b85" text-anchor="middle">status = 1</text>
+<rect x="450" y="150" width="210" height="80" rx="40.0" fill="#eaf1fb" stroke="#2b3a55" stroke-width="1.5"/>
+<text x="555.0" y="188.0" font-size="14" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="bold" fill="#22314a" text-anchor="middle">跟进中</text>
+<text x="555.0" y="206.0" font-size="11" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#5a6b85" text-anchor="middle">status = 2</text>
+<rect x="450" y="330" width="210" height="80" rx="40.0" fill="#fdeee0" stroke="#2b3a55" stroke-width="1.5"/>
+<text x="555.0" y="368.0" font-size="14" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="bold" fill="#22314a" text-anchor="middle">回收（公海）</text>
+<text x="555.0" y="386.0" font-size="11" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#5a6b85" text-anchor="middle">status = 3</text>
+<rect x="780" y="150" width="210" height="80" rx="40.0" fill="#f4f4f6" stroke="#2b3a55" stroke-width="1.5"/>
+<text x="885.0" y="188.0" font-size="14" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="bold" fill="#22314a" text-anchor="middle">伪线索</text>
+<text x="885.0" y="206.0" font-size="11" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#5a6b85" text-anchor="middle">status = 4</text>
+<rect x="780" y="330" width="210" height="80" rx="40.0" fill="#e8f4ea" stroke="#2b3a55" stroke-width="1.5"/>
+<text x="885.0" y="368.0" font-size="14" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="bold" fill="#22314a" text-anchor="middle">已转商机（归档）</text>
+<text x="885.0" y="386.0" font-size="11" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#5a6b85" text-anchor="middle">del_flag = 1</text>
+<line x1="74" y1="190" x2="138" y2="190" stroke="#2b3a55" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="105" y="178" font-size="11.5" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#22314a" text-anchor="middle">新增线索</text>
+<line x1="350" y1="190" x2="448" y2="190" stroke="#2b3a55" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="399" y="170" font-size="11.5" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#22314a" text-anchor="middle">首次跟进</text>
+<path d="M545,150 q22,-32 44,0" fill="none" stroke="#2b3a55" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="567" y="108" font-size="11.5" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#22314a" text-anchor="middle">继续跟进（更新 next_time）</text>
+<path d="M230,150 q25,-30 50,0" fill="none" stroke="#2b3a55" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="255" y="108" font-size="11.5" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#22314a" text-anchor="middle">转派（换人）</text>
+<line x1="340" y1="230" x2="460" y2="328" stroke="#2b3a55" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="300" y="252" font-size="11.5" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#22314a" text-anchor="middle">超期未跟进</text>
+<line x1="555" y1="230" x2="555" y2="328" stroke="#2b3a55" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="630" y="266" font-size="11.5" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#22314a" text-anchor="middle">超期未跟进（7 天）</text>
+<line x1="540" y1="330" x2="330" y2="232" stroke="#2b3a55" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="455" y="316" font-size="11.5" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#22314a" text-anchor="middle">领取 / 指派</text>
+<line x1="660" y1="190" x2="778" y2="190" stroke="#2b3a55" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="710" y="170" font-size="11.5" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#22314a" text-anchor="middle">无效跟进累计 3 次</text>
+<line x1="660" y1="222" x2="778" y2="340" stroke="#2b3a55" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="800" y="306" font-size="11.5" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#22314a" text-anchor="middle">转商机 clue2Business</text>
+<text x="60" y="452" font-size="10.5" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#5a6b85" text-anchor="start">说明：status 取值语义由数据库注释定义（1 已分配、2 跟进中、3 回收、4 伪线索）。本次新增补充三条迁移：</text>
+<text x="60" y="476" font-size="10.5" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#5a6b85" text-anchor="start">已分配/跟进中 → 回收（自动回收）；回收 → 已分配（领取或管理员指派）；已分配/跟进中 → 已分配（转派换人）。</text>
+<text x="60" y="500" font-size="10.5" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#5a6b85" text-anchor="start">转派把原分配记录 latest 置 0，新增 remark=“转派”、latest=1 的记录，status 回到 1，next_time 重置为 24 小时后；回收同样释放归属，但线索进入公海。</text>
+</svg>

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="1030" viewBox="0 0 1560 1030">
+<defs><marker id="dep" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#2b3a55"/></marker><marker id="real" markerWidth="14" markerHeight="14" refX="12" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#ffffff" stroke="#2b3a55" stroke-width="1.2"/></marker><marker id="msg" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#2b3a55"/></marker><marker id="ret" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#2b3a55" opacity="0.85"/></marker></defs>
+<rect x="0" y="0" width="1560" height="1030" fill="#ffffff"/>
+<text x="780.0" y="40" font-size="18" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="bold" fill="#22314a" text-anchor="middle">时序图②：定时任务自动回收（clueRecycleTask.recycle()）</text>
+
+<rect x="40" y="90" width="220" height="44" rx="6" fill="#eaf1fb" stroke="#2b3a55" stroke-width="1.3"/>
+<text x="150" y="117" font-size="13.5" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="bold" fill="#22314a" text-anchor="middle">Quartz 调度器</text>
+<line x1="150" y1="134" x2="150" y2="970" stroke="#9fb0c6" stroke-width="1.4" stroke-dasharray="6,6"/>
+<rect x="340" y="90" width="220" height="44" rx="6" fill="#eaf1fb" stroke="#2b3a55" stroke-width="1.3"/>
+<text x="450" y="117" font-size="13.5" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="bold" fill="#22314a" text-anchor="middle">ClueRecycleTask</text>
+<line x1="450" y1="134" x2="450" y2="970" stroke="#9fb0c6" stroke-width="1.4" stroke-dasharray="6,6"/>
+<rect x="670" y="90" width="220" height="44" rx="6" fill="#eaf1fb" stroke="#2b3a55" stroke-width="1.3"/>
+<text x="780" y="117" font-size="13.5" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="bold" fill="#22314a" text-anchor="middle">ClueServiceImpl</text>
+<line x1="780" y1="134" x2="780" y2="970" stroke="#9fb0c6" stroke-width="1.4" stroke-dasharray="6,6"/>
+<rect x="1010" y="90" width="220" height="44" rx="6" fill="#eaf1fb" stroke="#2b3a55" stroke-width="1.3"/>
+<text x="1120" y="117" font-size="13.5" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="bold" fill="#22314a" text-anchor="middle">ClueMapper</text>
+<line x1="1120" y1="134" x2="1120" y2="970" stroke="#9fb0c6" stroke-width="1.4" stroke-dasharray="6,6"/>
+<rect x="1290" y="90" width="220" height="44" rx="6" fill="#eaf1fb" stroke="#2b3a55" stroke-width="1.3"/>
+<text x="1400" y="117" font-size="13.5" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="bold" fill="#22314a" text-anchor="middle">MySQL</text>
+<line x1="1400" y1="134" x2="1400" y2="970" stroke="#9fb0c6" stroke-width="1.4" stroke-dasharray="6,6"/>
+<line x1="150" y1="186" x2="444" y2="186" stroke="#2b3a55" stroke-width="1.6" marker-end="url(#msg)"/>
+<text x="300.0" y="178" font-size="12" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#22314a" text-anchor="middle">cron: 0 0 2 * * ? 触发 recycle()</text>
+<path d="M450,242 h70 v20 h-70" fill="none" stroke="#2b3a55" stroke-width="1.5" marker-end="url(#msg)"/>
+<text x="530" y="246" font-size="12" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#22314a" text-anchor="start">读取 protectDays</text>
+<text x="530" y="263" font-size="11.5" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#5a6b85" text-anchor="start">@Value 默认 7 天</text>
+<line x1="450" y1="330" x2="774" y2="330" stroke="#2b3a55" stroke-width="1.6" marker-end="url(#msg)"/>
+<text x="615.0" y="322" font-size="12" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#22314a" text-anchor="middle">recycleExpiredClues(protectDays)</text>
+<line x1="780" y1="386" x2="1114" y2="386" stroke="#2b3a55" stroke-width="1.6" marker-end="url(#msg)"/>
+<text x="950.0" y="378" font-size="12" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#22314a" text-anchor="middle">selectList(status IN(1,2), next_time &lt; now-day)</text>
+<line x1="1120" y1="442" x2="1394" y2="442" stroke="#2b3a55" stroke-width="1.6" marker-end="url(#msg)"/>
+<text x="1260.0" y="434" font-size="12" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#22314a" text-anchor="middle">SELECT ... FROM tienchin_clue WHERE del_flag=0</text>
+<line x1="1400" y1="498" x2="1126" y2="498" stroke="#2b3a55" stroke-width="1.6" stroke-dasharray="7,5" marker-end="url(#ret)"/>
+<text x="1260.0" y="490" font-size="12" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#22314a" text-anchor="middle">List&lt;Clue&gt; 超期线索</text>
+<line x1="1120" y1="554" x2="1394" y2="554" stroke="#2b3a55" stroke-width="1.6" marker-end="url(#msg)"/>
+<text x="1260.0" y="546" font-size="12" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#22314a" text-anchor="middle">UPDATE ... SET status=3, transfer=1</text>
+<line x1="1120" y1="610" x2="1394" y2="610" stroke="#2b3a55" stroke-width="1.6" marker-end="url(#msg)"/>
+<text x="1260.0" y="602" font-size="12" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#22314a" text-anchor="middle">UPDATE assignment SET latest=0（放开归属）</text>
+<line x1="780" y1="666" x2="456" y2="666" stroke="#2b3a55" stroke-width="1.6" stroke-dasharray="7,5" marker-end="url(#ret)"/>
+<text x="615.0" y="658" font-size="12" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#22314a" text-anchor="middle">count（本次回收条数）</text>
+<line x1="450" y1="722" x2="156" y2="722" stroke="#2b3a55" stroke-width="1.6" stroke-dasharray="7,5" marker-end="url(#ret)"/>
+<text x="300.0" y="714" font-size="12" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#22314a" text-anchor="middle">log + 写入 sys_job_log（耗时 11ms）</text>
+<rect x="60" y="912" width="1440" height="22" rx="4" fill="#fffaf0" stroke="#e6c07b" stroke-width="1"/>
+<text x="70" y="928" font-size="11.5" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#7a5b17" text-anchor="start">调用链：Quartz → JobInvokeUtil 按 beanName.method 反射 → ClueRecycleTask.recycle()，不用额外写 Job 类。</text>
+<rect x="60" y="938" width="1440" height="22" rx="4" fill="#fffaf0" stroke="#e6c07b" stroke-width="1"/>
+<text x="70" y="954" font-size="11.5" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#7a5b17" text-anchor="start">空转保护：没有超期线索时直接 return 0，不产生任何 UPDATE；@Transactional 保证「改状态」与「放开归属」同时成功或同时回滚。</text>
+</svg>
