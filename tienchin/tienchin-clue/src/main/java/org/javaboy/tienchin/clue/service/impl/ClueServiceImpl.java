@@ -24,9 +24,12 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * <p>
@@ -38,6 +41,11 @@ import java.util.List;
  */
 @Service
 public class ClueServiceImpl extends ServiceImpl<ClueMapper, Clue> implements IClueService {
+
+    /**
+     * 未配置保护期时使用的默认天数
+     */
+    private static final int DEFAULT_PROTECT_DAYS = 7;
 
     @Autowired
     IAssignmentService assignmentService;
@@ -203,5 +211,114 @@ public class ClueServiceImpl extends ServiceImpl<ClueMapper, Clue> implements IC
         lineChartData.setIncrease(increaseClue);
         lineChartData.setTotal(totalClue);
         return AjaxResult.success(lineChartData);
+    }
+
+    @Override
+    @Transactional
+    public int recycleExpiredClues(Integer protectDays) {
+        int days = (protectDays == null || protectDays <= 0) ? DEFAULT_PROTECT_DAYS : protectDays;
+        LocalDateTime deadline = LocalDateTime.now().minusDays(days);
+        // 1. 找出状态为“已分配/跟进中”、但下次跟进时间已经超过保护期的线索
+        QueryWrapper<Clue> expiredQuery = new QueryWrapper<>();
+        expiredQuery.lambda()
+                .in(Clue::getStatus, TienChinConstants.CLUE_ALLOCATED, TienChinConstants.CLUE_FOLLOWING)
+                .lt(Clue::getNextTime, deadline)
+                .eq(Clue::getDelFlag, 0);
+        List<Clue> expiredList = list(expiredQuery);
+        if (expiredList.isEmpty()) {
+            return 0;
+        }
+        List<Integer> clueIds = expiredList.stream().map(Clue::getClueId).collect(Collectors.toList());
+        // 2. 线索状态置为“回收”，同时标记需要重新转派
+        UpdateWrapper<Clue> clueUpdate = new UpdateWrapper<>();
+        clueUpdate.lambda()
+                .set(Clue::getStatus, TienChinConstants.CLUE_RECOVERY)
+                .set(Clue::getTransfer, true)
+                .set(Clue::getUpdateTime, LocalDateTime.now())
+                .in(Clue::getClueId, clueIds);
+        update(clueUpdate);
+        // 3. 释放归属关系：把当前分配记录置为历史记录，线索因此回到公海
+        UpdateWrapper<Assignment> assignmentUpdate = new UpdateWrapper<>();
+        assignmentUpdate.lambda()
+                .set(Assignment::getLatest, false)
+                .eq(Assignment::getType, TienChinConstants.CLUE_TYPE)
+                .eq(Assignment::getLatest, true)
+                .in(Assignment::getAssignId, clueIds);
+        assignmentService.update(assignmentUpdate);
+        return clueIds.size();
+    }
+
+    @Override
+    public List<ClueSummary> selectCluePoolList(ClueVO clueVO) {
+        return clueMapper.selectCluePoolList(clueVO);
+    }
+
+    @Override
+    @Transactional
+    public AjaxResult claimClue(Integer clueId) {
+        Clue clue = getById(clueId);
+        if (clue == null || Integer.valueOf(1).equals(clue.getDelFlag())) {
+            return AjaxResult.error("线索不存在或已删除");
+        }
+        if (!Integer.valueOf(TienChinConstants.CLUE_RECOVERY).equals(clue.getStatus())) {
+            return AjaxResult.error("该线索不在公海中，无法领取");
+        }
+        // 1. 带 status=3 条件更新，影响行数为 0 说明已被别人抢先领取
+        LocalDateTime nextTime = LocalDateTime.now().plusHours(TienChinConstants.NEXT_FOLLOW_TIME);
+        int rows = clueMapper.claimClue(clueId, SecurityUtils.getUsername(), nextTime);
+        if (rows == 0) {
+            return AjaxResult.error("手慢了，该线索刚刚已被他人领取");
+        }
+        // 2. 生成一条新的分配记录，归属人为当前登录用户
+        Assignment assignment = new Assignment();
+        assignment.setAssignId(clueId);
+        assignment.setType(TienChinConstants.CLUE_TYPE);
+        assignment.setUserName(SecurityUtils.getUsername());
+        assignment.setUserId(SecurityUtils.getUserId());
+        assignment.setDeptId(SecurityUtils.getDeptId());
+        assignmentService.assignClue(assignment);
+        return AjaxResult.success("领取成功，请在 " + nextTime + " 之前完成首次跟进");
+    }
+
+    @Override
+    public List<ClueSummary> selectClueTransferList(ClueVO clueVO) {
+        return clueMapper.selectClueTransferList(clueVO);
+    }
+
+    @Override
+    public List<Map<String, Object>> selectAssigneeList() {
+        return clueMapper.selectAssigneeList();
+    }
+
+    @Override
+    @Transactional
+    public AjaxResult transferClue(Integer clueId, Long userId, String userName, Long deptId) {
+        if (userId == null || !StringUtils.hasText(userName)) {
+            return AjaxResult.error("请选择要转派给的用户");
+        }
+        Clue clue = getById(clueId);
+        if (clue == null || Integer.valueOf(1).equals(clue.getDelFlag())) {
+            return AjaxResult.error("线索不存在或已删除");
+        }
+        Integer status = clue.getStatus();
+        if (status == null || status == TienChinConstants.CLUE_INVALIDATE) {
+            return AjaxResult.error("伪线索不能转派，请先重新激活");
+        }
+        // 1. 更新线索：状态回到“已分配”，清掉待转派标记，并重算下次跟进时间
+        LocalDateTime nextTime = LocalDateTime.now().plusHours(TienChinConstants.NEXT_FOLLOW_TIME);
+        int rows = clueMapper.transferClue(clueId, SecurityUtils.getUsername(), nextTime);
+        if (rows == 0) {
+            return AjaxResult.error("线索状态已变化，请刷新后重试");
+        }
+        // 2. 生成新的分配记录，旧记录由 assignClue 统一置为历史
+        Assignment assignment = new Assignment();
+        assignment.setAssignId(clueId);
+        assignment.setType(TienChinConstants.CLUE_TYPE);
+        assignment.setUserId(userId);
+        assignment.setUserName(userName);
+        assignment.setDeptId(deptId == null ? TienChinConstants.ADMIN_DEPT_ID : deptId);
+        assignment.setRemark("转派");
+        assignmentService.assignClue(assignment);
+        return AjaxResult.success("转派成功，请在 " + nextTime + " 之前完成首次跟进");
     }
 }

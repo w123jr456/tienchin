@@ -85,4 +85,107 @@
         group by date_format(create_time,'%Y-%m-%d')) t3 on t2.date_str=t3.date_str where date(@sdate) &lt;=
         date_add(date_format(#{params.endTime},'%Y-%m-%d'),interval -1 day)) t4;
     </select>
+
+    <!-- 公海线索列表：status=3 表示已回收，del_flag=0 表示未删除 -->
+    <select id="selectCluePoolList" resultType="org.javaboy.tienchin.clue.domain.vo.ClueSummary" parameterType="ClueVO">
+        select tc.clue_id,
+               tc.name,
+               tch.channel_name,
+               tc.phone,
+               tc.status,
+               tc.create_time,
+               tc.create_by,
+               tc.next_time
+        from tienchin_clue tc
+                 left join tienchin_channel tch on tc.channel_id = tch.channel_id
+        where tc.del_flag = 0
+          and tc.status = 3
+        <if test="name!=null and name!=''">
+            and tc.name like concat('%', #{name}, '%')
+        </if>
+        <if test="phone!=null and phone!=''">
+            and tc.phone like concat('%', #{phone}, '%')
+        </if>
+        <if test="channelId!=null">
+            and tc.channel_id = #{channelId}
+        </if>
+        order by tc.update_time desc, tc.clue_id desc
+    </select>
+
+    <!-- 领取公海线索：带 status=3 条件，靠数据库行锁保证并发下只有一个人能领到 -->
+    <update id="claimClue">
+        update tienchin_clue
+        set status      = 1,
+            transfer    = 0,
+            next_time   = #{nextTime},
+            update_by   = #{updateBy},
+            update_time = now()
+        where clue_id = #{clueId}
+          and status = 3
+          and del_flag = 0
+    </update>
+    <!-- 转派管理列表：已分配、跟进中、已回收的线索，附带当前归属人 -->
+    <select id="selectClueTransferList" resultType="org.javaboy.tienchin.clue.domain.vo.ClueSummary" parameterType="ClueVO">
+        select tc.clue_id,
+               tc.name,
+               tch.channel_name,
+               tc.phone,
+               tc.status,
+               tc.create_time,
+               tc.create_by,
+               tc.transfer,
+               ta.user_name as owner,
+               tc.next_time
+        from tienchin_clue tc
+                 left join tienchin_channel tch on tc.channel_id = tch.channel_id
+                 left join tienchin_assignment ta on tc.clue_id = ta.assign_id and ta.latest = true and ta.type = 0
+        where tc.del_flag = 0
+          and tc.status in (1, 2, 3)
+        <if test="name!=null and name!=''">
+            and tc.name like concat('%', #{name}, '%')
+        </if>
+        <if test="phone!=null and phone!=''">
+            and tc.phone like concat('%', #{phone}, '%')
+        </if>
+        <if test="status!=null">
+            and tc.status = #{status}
+        </if>
+        <if test="owner!=null and owner!=''">
+            and ta.user_name like concat('%', #{owner}, '%')
+        </if>
+        <if test="channelId!=null">
+            and tc.channel_id = #{channelId}
+        </if>
+        <if test="transfer!=null">
+            and tc.transfer = #{transfer}
+        </if>
+        order by tc.transfer desc, tc.update_time desc, tc.clue_id desc
+    </select>
+
+    <!-- 可转派的坐席：取启用且未删除的系统用户 -->
+    <select id="selectAssigneeList" resultType="java.util.Map">
+        select u.user_id    as userId,
+               u.user_name  as userName,
+               u.nick_name  as nickName,
+               u.dept_id    as deptId,
+               d.dept_name  as deptName
+        from sys_user u
+                 left join sys_dept d on u.dept_id = d.dept_id
+        where u.status = '0'
+          and u.del_flag = '0'
+        order by u.dept_id, u.user_id
+    </select>
+
+    <!-- 转派线索：只要线索还处于已分配/跟进中/已回收状态就能改派；两个人同时改派时以最后一次为准，但都会留下分配记录 -->
+    <update id="transferClue">
+        update tienchin_clue
+        set status      = 1,
+            transfer    = 0,
+            next_time   = #{nextTime},
+            update_by   = #{updateBy},
+            update_time = now()
+        where clue_id = #{clueId}
+          and status in (1, 2, 3)
+          and del_flag = 0
+    </update>
 </mapper>
