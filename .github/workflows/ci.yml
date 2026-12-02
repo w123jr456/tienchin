@@ -1,0 +1,51 @@
+name: CI
+
+# 触发：推送到 main 或特性分支，以及向 main 提 PR 时
+on:
+  push:
+    branches: [ main, feature/tienchin-second-report ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  backend-build:
+    name: Backend · Maven package (skip tests)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+          cache: maven
+
+      # 后端当前没有可在云端执行的自动化测试（现有 @Test 为连接本地 MySQL 的代码生成器工具），
+      # 本步骤作为编译 + 打包门禁：保证多模块可编译、可打包；单元测试用例待补充后再纳入 mvn test。
+      - name: Maven package
+        working-directory: tienchin
+        run: mvn -B -DskipTests package
+
+  frontend-build:
+    name: Frontend · Vite production build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node 18
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: npm
+          cache-dependency-path: tienchin-ui/package-lock.json
+
+      - name: Install dependencies
+        working-directory: tienchin-ui
+        run: npm ci
+
+      - name: Build for production
+        working-directory: tienchin-ui
+        run: npm run build:prod
