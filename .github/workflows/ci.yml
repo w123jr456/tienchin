@@ -42,7 +42,8 @@ jobs:
 
       - name: Install dependencies
         working-directory: tienchin-ui
-        run: npm ci
+        # vue-echarts 与 echarts 存在 peer 版本差异，沿用本地宽松解析方式，跳过 peer 严格校验
+        run: npm ci --legacy-peer-deps
 
       - name: Build for production
         working-directory: tienchin-ui
