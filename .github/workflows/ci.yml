@@ -35,12 +35,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Node 18
+      - name: Set up Node 20
         uses: actions/setup-node@v4
         with:
-          node-version: '18'
-          cache: npm
-          cache-dependency-path: tienchin-ui/package-lock.json
+          node-version: '20'
 
       - name: Install dependencies
         working-directory: tienchin-ui
