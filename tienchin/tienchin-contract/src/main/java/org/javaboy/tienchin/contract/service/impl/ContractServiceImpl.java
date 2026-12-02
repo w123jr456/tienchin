@@ -19,6 +19,7 @@ import org.javaboy.tienchin.common.constant.TienChinConstants;
 import org.javaboy.tienchin.common.core.domain.AjaxResult;
 import org.javaboy.tienchin.common.core.domain.UploadFileResp;
 import org.javaboy.tienchin.common.utils.SecurityUtils;
+import org.javaboy.tienchin.common.utils.StringUtils;
 import org.javaboy.tienchin.common.utils.sign.Base64;
 import org.javaboy.tienchin.contract.domain.Contract;
 import org.javaboy.tienchin.contract.domain.vo.ContractApproveInfo;
@@ -32,12 +33,15 @@ import org.javaboy.tienchin.course.service.ICourseService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpServletRequest;
 import java.io.*;
+import java.nio.file.Files;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -52,6 +56,9 @@ import java.util.*;
  */
 @Service
 public class ContractServiceImpl extends ServiceImpl<ContractMapper, Contract> implements IContractService {
+
+    private static final Logger log = LoggerFactory.getLogger(ContractServiceImpl.class);
+
     @Autowired
     IBusinessService businessService;
     @Autowired
@@ -190,29 +197,114 @@ public class ContractServiceImpl extends ServiceImpl<ContractMapper, Contract> i
 
     @Override
     public AjaxResult showContractPDF(String year, String month, String day, String name) {
-        try {
-            //word 的文件完整路径
-            String docFilePath = contractFolder + File.separator + year + File.separator + month + File.separator + day + File.separator + name;
-            String pdfFilePath = docFilePath.replace(".docx", ".pdf").replace(".doc", ".pdf");
-            File pdfFile = new File(pdfFilePath);
-            if (!pdfFile.exists()) {
-                Document doc = new Document(docFilePath);
-                PdfSaveOptions options = new PdfSaveOptions();
-                options.setCompliance(PdfCompliance.PDF_17);
-                doc.save(pdfFilePath, options);
-            }
-            FileInputStream fis = new FileInputStream(pdfFilePath);
-            ByteArrayOutputStream baos = new ByteArrayOutputStream();
-            int len = 0;
-            byte[] buf = new byte[1024];
-            while ((len = fis.read(buf)) != -1) {
-                baos.write(buf, 0, len);
-            }
-            return AjaxResult.success(Base64.encode(baos.toByteArray()));
-        } catch (Exception e) {
-//            throw new RuntimeException(e);
-            return AjaxResult.error("未加载到 PDF 文件:" + e.getMessage());
+        // 1. 参数与路径安全校验
+        String paramError = checkPathParams(year, month, day, name);
+        if (paramError != null) {
+            return AjaxResult.error(paramError);
         }
+        // 2. 源文件存在性与内容校验
+        String docFilePath = contractFolder + File.separator + year + File.separator + month + File.separator + day + File.separator + name;
+        File docFile = new File(docFilePath);
+        String fileError = checkSourceFile(docFile, docFilePath);
+        if (fileError != null) {
+            return AjaxResult.error(fileError);
+        }
+        // 3. 计算 PDF 缓存路径（按扩展名截断，避免整段路径被 replace 误伤）
+        String pdfFilePath = resolvePdfPath(docFilePath, name);
+        if (pdfFilePath == null) {
+            return AjaxResult.error("暂不支持预览该类型的合同文件：" + name);
+        }
+        File pdfFile = new File(pdfFilePath);
+        try {
+            // 4. 没有可用的 PDF 缓存时才转换
+            ensurePdf(pdfFile, docFilePath);
+            // 5. 转换后再次校验，防止转换静默失败后读到空文件
+            if (isEmptyFile(pdfFile)) {
+                log.warn("合同预览失败：转换后的 PDF 为空，path={}", pdfFilePath);
+                return AjaxResult.error("合同文件转换失败，生成的 PDF 为空，请检查合同文件内容");
+            }
+            return AjaxResult.success(readAsBase64(pdfFile));
+        } catch (Exception e) { // NOPMD - Aspose 的 Document 构造器声明抛出受检 Exception，只能按 Exception 捕获
+            // 6. 转换异常只记日志，前端得到可读提示，不暴露底层异常细节
+            log.error("合同预览异常，path={}", docFilePath, e);
+            return AjaxResult.error("合同文件转换失败，请稍后重试或联系管理员");
+        }
+    }
+
+    /**
+     * 校验四个路径参数：为空或含目录穿越字符时返回错误提示，校验通过返回 null。
+     */
+    private static String checkPathParams(String year, String month, String day, String name) {
+        if (StringUtils.isEmpty(year) || StringUtils.isEmpty(month) || StringUtils.isEmpty(day) || StringUtils.isEmpty(name)) {
+            return "合同文件路径不完整，无法预览";
+        }
+        if (name.contains("..") || name.contains("/") || name.contains("\\")) {
+            return "非法的合同文件名，无法预览";
+        }
+        return null;
+    }
+
+    /**
+     * 校验源文件是否存在且非空，不通过时返回业务提示。
+     */
+    private static String checkSourceFile(File docFile, String docFilePath) {
+        if (!docFile.exists() || !docFile.isFile()) {
+            log.warn("合同预览失败：原件不存在，path={}", docFilePath);
+            return "合同原件不存在，可能已被删除或迁移，请重新上传后再预览";
+        }
+        if (isEmptyFile(docFile)) {
+            log.warn("合同预览失败：原件内容为空，path={}", docFilePath);
+            return "合同原件内容为空，无法预览，请重新上传";
+        }
+        return null;
+    }
+
+    /**
+     * 按扩展名计算 PDF 缓存路径，不支持的类型返回 null。
+     */
+    private String resolvePdfPath(String docFilePath, String name) {
+        String lowerName = name.toLowerCase(Locale.ROOT);
+        if (lowerName.endsWith(".pdf")) {
+            return docFilePath;
+        }
+        if (lowerName.endsWith(".docx")) {
+            return docFilePath.substring(0, docFilePath.length() - 5) + ".pdf";
+        }
+        if (lowerName.endsWith(".doc")) {
+            return docFilePath.substring(0, docFilePath.length() - 4) + ".pdf";
+        }
+        return null;
+    }
+
+    /**
+     * 文件是否为空：不存在也按空处理，避免重复写 exists + length 两段判断。
+     */
+    private static boolean isEmptyFile(File file) {
+        return !file.exists() || file.length() == 0L;
+    }
+
+    /**
+     * 仅当 PDF 缓存缺失或为空时才做一次转换。
+     */
+    private void ensurePdf(File pdfFile, String docFilePath) {
+        if (!isEmptyFile(pdfFile)) {
+            return;
+        }
+        try {
+            Document doc = new Document(docFilePath);
+            PdfSaveOptions options = new PdfSaveOptions();
+            options.setCompliance(PdfCompliance.PDF_17);
+            doc.save(pdfFile.getPath(), options);
+        } catch (Exception e) { // NOPMD - Aspose 转换抛出的受检异常统一转成运行时异常，由调用方统一提示
+            throw new IllegalStateException("合同文件转换失败：" + docFilePath, e);
+        }
+    }
+
+    /**
+     * 读取 PDF 并转 Base64，用 NIO 替代 FileInputStream。
+     */
+    private static String readAsBase64(File pdfFile) throws IOException {
+        return Base64.encode(Files.readAllBytes(pdfFile.toPath()));
     }
 
     @Override
