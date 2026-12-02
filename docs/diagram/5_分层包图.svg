@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="820" viewBox="0 0 1560 820">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#2b3a55"/></marker><marker id="dep" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#2b3a55"/></marker><marker id="real" markerWidth="14" markerHeight="14" refX="12" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#ffffff" stroke="#2b3a55" stroke-width="1.2"/></marker></defs>
+<rect x="0" y="0" width="1560" height="820" fill="#ffffff"/>
+<text x="780.0" y="36" font-size="18" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="bold" fill="#22314a" text-anchor="middle">TienChin 分层包图（标注本次变更位置）</text>
+
+<rect x="80" y="70" width="1400" height="130" rx="8" fill="#eef4fb" stroke="#2b3a55" stroke-width="1.4"/>
+<text x="96" y="94" font-size="13.5" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="bold" fill="#22314a" text-anchor="start">前端包  tienchin-ui  (Vue 3.2 + Element Plus 2.1 + Vite 2.9)</text>
+<rect x="96" y="110" width="333" height="72" rx="5" fill="#ffffff" stroke="#c7d0dd" stroke-width="1"/>
+<text x="262.5" y="150.0" font-size="11" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#22314a" text-anchor="middle">clue/pool.vue（新增）</text>
+<rect x="441" y="110" width="333" height="72" rx="5" fill="#ffffff" stroke="#c7d0dd" stroke-width="1"/>
+<text x="607.5" y="150.0" font-size="11" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#22314a" text-anchor="middle">transfer/index.vue（新增）</text>
+<rect x="786" y="110" width="333" height="72" rx="5" fill="#ffffff" stroke="#c7d0dd" stroke-width="1"/>
+<text x="952.5" y="150.0" font-size="11" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#22314a" text-anchor="middle">contract/index.vue</text>
+<rect x="1131" y="110" width="333" height="72" rx="5" fill="#ffffff" stroke="#c7d0dd" stroke-width="1"/>
+<text x="1297.5" y="150.0" font-size="11" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#22314a" text-anchor="middle">clue.js（+6 个请求）</text>
+<rect x="80" y="230" width="1400" height="130" rx="8" fill="#eef4fb" stroke="#2b3a55" stroke-width="1.4"/>
+<text x="96" y="254" font-size="13.5" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="bold" fill="#22314a" text-anchor="start">接口层  tienchin-admin  (web/controller/tienchin，13 个 Controller)</text>
+<rect x="96" y="270" width="333" height="72" rx="5" fill="#ffffff" stroke="#c7d0dd" stroke-width="1"/>
+<text x="262.5" y="310.0" font-size="11" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#22314a" text-anchor="middle">ClueController（+6 个接口）</text>
+<rect x="441" y="270" width="333" height="72" rx="5" fill="#ffffff" stroke="#c7d0dd" stroke-width="1"/>
+<text x="607.5" y="310.0" font-size="11" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#22314a" text-anchor="middle">ContractController</text>
+<rect x="786" y="270" width="333" height="72" rx="5" fill="#ffffff" stroke="#c7d0dd" stroke-width="1"/>
+<text x="952.5" y="310.0" font-size="11" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#22314a" text-anchor="middle">BusinessController</text>
+<rect x="1131" y="270" width="333" height="72" rx="5" fill="#ffffff" stroke="#c7d0dd" stroke-width="1"/>
+<text x="1297.5" y="310.0" font-size="11" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#22314a" text-anchor="middle">Activity / Course / Channel</text>
+<rect x="80" y="390" width="1400" height="150" rx="8" fill="#f7f9fc" stroke="#2b3a55" stroke-width="1.4"/>
+<text x="96" y="414" font-size="13.5" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="bold" fill="#22314a" text-anchor="start">业务模块包（8 个业务模块，本次涉及 clue 与 contract）</text>
+<rect x="96" y="430" width="333" height="92" rx="5" fill="#ffffff" stroke="#c7d0dd" stroke-width="1"/>
+<text x="262.5" y="480.0" font-size="11" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#22314a" text-anchor="middle">clue（+回收任务、+转派服务）</text>
+<rect x="441" y="430" width="333" height="92" rx="5" fill="#ffffff" stroke="#c7d0dd" stroke-width="1"/>
+<text x="607.5" y="480.0" font-size="11" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#22314a" text-anchor="middle">contract（改 Service 校验）</text>
+<rect x="786" y="430" width="333" height="92" rx="5" fill="#ffffff" stroke="#c7d0dd" stroke-width="1"/>
+<text x="952.5" y="480.0" font-size="11" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#22314a" text-anchor="middle">business / assignment / follow</text>
+<rect x="1131" y="430" width="333" height="92" rx="5" fill="#ffffff" stroke="#c7d0dd" stroke-width="1"/>
+<text x="1297.5" y="480.0" font-size="11" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#22314a" text-anchor="middle">activity / course / channel</text>
+<rect x="80" y="570" width="1400" height="140" rx="8" fill="#f2f5f9" stroke="#2b3a55" stroke-width="1.4"/>
+<text x="96" y="594" font-size="13.5" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="bold" fill="#22314a" text-anchor="start">基础能力包</text>
+<rect x="96" y="610" width="264" height="82" rx="5" fill="#ffffff" stroke="#c7d0dd" stroke-width="1"/>
+<text x="228.0" y="655.0" font-size="11" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#22314a" text-anchor="middle">common（工具/常量/异常）</text>
+<rect x="372" y="610" width="264" height="82" rx="5" fill="#ffffff" stroke="#c7d0dd" stroke-width="1"/>
+<text x="504.0" y="655.0" font-size="11" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#22314a" text-anchor="middle">framework（安全/JWT/MyBatis）</text>
+<rect x="648" y="610" width="264" height="82" rx="5" fill="#ffffff" stroke="#c7d0dd" stroke-width="1"/>
+<text x="780.0" y="655.0" font-size="11" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#22314a" text-anchor="middle">system（用户/角色/菜单）</text>
+<rect x="924" y="610" width="264" height="82" rx="5" fill="#ffffff" stroke="#c7d0dd" stroke-width="1"/>
+<text x="1056.0" y="655.0" font-size="11" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#22314a" text-anchor="middle">quartz（调度）</text>
+<rect x="1200" y="610" width="264" height="82" rx="5" fill="#ffffff" stroke="#c7d0dd" stroke-width="1"/>
+<text x="1332.0" y="655.0" font-size="11" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#22314a" text-anchor="middle">generator（代码生成）</text>
+<line x1="780" y1="200" x2="780" y2="230" stroke="#2b3a55" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="780" y1="360" x2="780" y2="390" stroke="#2b3a55" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="780" y1="540" x2="780" y2="570" stroke="#2b3a55" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="80" y="748" font-size="11.5" font-family="Microsoft YaHei, Segoe UI, Arial" font-weight="normal" fill="#5a6b85" text-anchor="start">外部支撑：MySQL 8.0（tienchin-video 库）/ Redis（缓存与验证码）/ Flowable（合同审批流程）/ Aspose.Words（Word 转 PDF）/ 本地文件目录。</text>
+</svg>

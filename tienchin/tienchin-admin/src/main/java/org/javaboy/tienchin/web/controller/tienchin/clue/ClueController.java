@@ -124,5 +124,67 @@ public class ClueController extends BaseController {
         return clueService.deleteClueById(clueIds);
     }
 
+    /**
+     * 公海线索列表
+     */
+    @PreAuthorize("hasPermission('tienchin:clue:pool')")
+    @GetMapping("/pool/list")
+    public TableDataInfo poolList(ClueVO clueVO) {
+        startPage();
+        List<ClueSummary> list = clueService.selectCluePoolList(clueVO);
+        return getDataTable(list);
+    }
+
+    /**
+     * 领取公海线索
+     */
+    @PreAuthorize("hasPermission('tienchin:clue:pool')")
+    @PutMapping("/pool/claim/{clueId}")
+    public AjaxResult claimClue(@PathVariable Integer clueId) {
+        return clueService.claimClue(clueId);
+    }
+
+    /**
+     * 手动触发一次公海回收（定时任务由 Quartz 调用，此接口用于页面“立即回收”与联调验证）
+     */
+    @PreAuthorize("hasPermission('tienchin:clue:pool')")
+    @PostMapping("/pool/recycle")
+    public AjaxResult recycleNow(@RequestParam(required = false) Integer days) {
+        int count = clueService.recycleExpiredClues(days);
+        return AjaxResult.success("本次回收线索 " + count + " 条", count);
+    }
+
+    /**
+     * 转派管理列表
+     */
+    @PreAuthorize("hasPermission('tienchin:transfer:list')")
+    @GetMapping("/transfer/list")
+    public TableDataInfo transferList(ClueVO clueVO) {
+        startPage();
+        List<ClueSummary> list = clueService.selectClueTransferList(clueVO);
+        return getDataTable(list);
+    }
+
+    /**
+     * 可转派的坐席列表
+     */
+    @PreAuthorize("hasPermission('tienchin:transfer:list')")
+    @GetMapping("/transfer/users")
+    public AjaxResult transferUsers() {
+        return AjaxResult.success(clueService.selectAssigneeList());
+    }
+
+    /**
+     * 把线索转派给指定坐席
+     */
+    @PreAuthorize("hasPermission('tienchin:clue:transfer')")
+    @Log(title = "线索转派", businessType = BusinessType.UPDATE)
+    @PutMapping("/transfer/{clueId}")
+    public AjaxResult transferClue(@PathVariable Integer clueId,
+                                   @RequestParam Long userId,
+                                   @RequestParam String userName,
+                                   @RequestParam(required = false) Long deptId) {
+        return clueService.transferClue(clueId, userId, userName, deptId);
+    }
 
 }
