@@ -12,6 +12,7 @@ import org.javaboy.tienchin.clue.domain.vo.ClueDetails;
 import org.javaboy.tienchin.clue.domain.vo.ClueSummary;
 import org.javaboy.tienchin.clue.domain.vo.ClueVO;
 import org.javaboy.tienchin.clue.mapper.ClueMapper;
+import org.javaboy.tienchin.clue.service.ClueProtectPolicy;
 import org.javaboy.tienchin.clue.service.IClueService;
 import org.javaboy.tienchin.common.constant.TienChinConstants;
 import org.javaboy.tienchin.common.core.domain.AjaxResult;
@@ -41,11 +42,6 @@ import java.util.stream.Collectors;
  */
 @Service
 public class ClueServiceImpl extends ServiceImpl<ClueMapper, Clue> implements IClueService {
-
-    /**
-     * 未配置保护期时使用的默认天数
-     */
-    private static final int DEFAULT_PROTECT_DAYS = 7;
 
     @Autowired
     IAssignmentService assignmentService;
@@ -216,8 +212,8 @@ public class ClueServiceImpl extends ServiceImpl<ClueMapper, Clue> implements IC
     @Override
     @Transactional
     public int recycleExpiredClues(Integer protectDays) {
-        int days = (protectDays == null || protectDays <= 0) ? DEFAULT_PROTECT_DAYS : protectDays;
-        LocalDateTime deadline = LocalDateTime.now().minusDays(days);
+        int days = ClueProtectPolicy.resolveProtectDays(protectDays);
+        LocalDateTime deadline = ClueProtectPolicy.deadline(LocalDateTime.now(), days);
         // 1. 找出状态为“已分配/跟进中”、但下次跟进时间已经超过保护期的线索
         QueryWrapper<Clue> expiredQuery = new QueryWrapper<>();
         expiredQuery.lambda()

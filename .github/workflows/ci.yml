@@ -7,9 +7,12 @@ on:
   pull_request:
     branches: [ main ]
 
+permissions:
+  contents: read
+
 jobs:
   backend-build:
-    name: Backend · Maven package (skip tests)
+    name: Backend · Maven package
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -22,11 +25,84 @@ jobs:
           java-version: '8'
           cache: maven
 
-      # 后端当前没有可在云端执行的自动化测试（现有 @Test 为连接本地 MySQL 的代码生成器工具），
-      # 本步骤作为编译 + 打包门禁：保证多模块可编译、可打包；单元测试用例待补充后再纳入 mvn test。
+      # 编译 + 打包门禁：保证多模块可编译、可打出可运行包。
+      # 单元测试由独立的 backend-test 任务执行，这里跳过以免重复跑。
       - name: Maven package
         working-directory: tienchin
         run: mvn -B -DskipTests package
+
+      # 构建产物留证：流水线确实产出了后端可运行包
+      - name: Upload backend jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-jar
+          path: tienchin/tienchin-admin/target/*.jar
+          if-no-files-found: error
+          retention-days: 7
+
+  backend-quality:
+    name: Backend · Tests / coverage / PMD
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+          cache: maven
+
+      # 只跑线索模块：-am 先构建它依赖的公共模块，避免依赖未安装导致失败。
+      # verify 阶段依次执行：JUnit 用例 → JaCoCo 报告与覆盖率门槛 → PMD 静态检查。
+      # tienchin-admin 的 GenerateCode 需要本地 MySQL，不在本任务范围内。
+      - name: Run tests, coverage and PMD
+        working-directory: tienchin
+        run: mvn -B -pl tienchin-clue -am verify
+
+      - name: Upload quality reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-reports
+          path: |
+            tienchin/tienchin-clue/target/surefire-reports/
+            tienchin/tienchin-clue/target/site/jacoco/
+            tienchin/tienchin-clue/target/pmd.*
+          if-no-files-found: warn
+          retention-days: 7
+
+  security-scan:
+    name: Security · Trivy dependency scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # 扫描 Maven / npm 依赖清单中的已知漏洞，输出报告并留档。
+      # 当前为报告模式（exit-code 0）：存量依赖存在历史漏洞，
+      # 待建立漏洞基线（.trivyignore）后再改为 exit-code 1 阻断新增高危漏洞。
+      - name: Trivy scan
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          format: table
+          output: trivy-report.txt
+          exit-code: '0'
+
+      - name: Upload scan report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-report
+          path: trivy-report.txt
+          if-no-files-found: warn
+          retention-days: 7
 
   frontend-build:
     name: Frontend · Vite production build
@@ -49,3 +125,11 @@ jobs:
       - name: Build for production
         working-directory: tienchin-ui
         run: npm run build:prod
+
+      - name: Upload frontend dist
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: tienchin-ui/dist
+          if-no-files-found: error
+          retention-days: 7
