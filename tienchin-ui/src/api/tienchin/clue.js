@@ -119,3 +119,55 @@ export function delClue(clueIds) {
         method: 'delete'
     })
 }
+
+// 查询公海线索列表
+export function listCluePool(query) {
+    return request({
+        url: '/tienchin/clue/pool/list',
+        method: 'get',
+        params: query
+    })
+}
+
+// 领取公海线索
+export function claimClue(clueId) {
+    return request({
+        url: '/tienchin/clue/pool/claim/' + clueId,
+        method: 'put'
+    })
+}
+
+// 手动触发线索回收
+export function recycleCluePool(days) {
+    return request({
+        url: '/tienchin/clue/pool/recycle',
+        method: 'post',
+        params: {days: days}
+    })
+}
+
+// 查询转派管理列表
+export function listClueTransfer(query) {
+    return request({
+        url: '/tienchin/clue/transfer/list',
+        method: 'get',
+        params: query
+    })
+}
+
+// 查询可转派的坐席列表
+export function listTransferUsers() {
+    return request({
+        url: '/tienchin/clue/transfer/users',
+        method: 'get'
+    })
+}
+
+// 转派线索
+export function transferClue(clueId, params) {
+    return request({
+        url: '/tienchin/clue/transfer/' + clueId,
+        method: 'put',
+        params: params
+    })
+}

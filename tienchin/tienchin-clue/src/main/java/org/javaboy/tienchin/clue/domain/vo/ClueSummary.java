@@ -1,7 +1,5 @@
 package org.javaboy.tienchin.clue.domain.vo;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
-
 import java.time.LocalDateTime;
 
 public class ClueSummary {
@@ -34,7 +32,20 @@ public class ClueSummary {
 
     private String owner;
 
+    /**
+     * 是否需要重新转派
+     */
+    private Boolean transfer;
+
     private LocalDateTime nextTime;
+
+    public Boolean getTransfer() {
+        return transfer;
+    }
+
+    public void setTransfer(Boolean transfer) {
+        this.transfer = transfer;
+    }
 
     public LocalDateTime getNextTime() {
         return nextTime;

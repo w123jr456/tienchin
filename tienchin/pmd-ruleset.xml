@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ruleset name="tienchin-business"
+         xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
+
+    <description>
+        TienChin 业务模块静态检查规则集。
+        只保留高信号、低噪音的规则，避免历史代码风格差异造成大量误报；
+        命中任一条即视为门禁失败。
+    </description>
+
+    <!-- 空 catch 块会吞掉异常，必须显式处理或至少留注释说明 -->
+    <rule ref="category/java/errorprone.xml/EmptyCatchBlock">
+        <properties>
+            <property name="allowCommentedBlocks" value="true"/>
+        </properties>
+    </rule>
+
+    <!-- 未使用的局部变量、私有字段、私有方法：多为重构残留 -->
+    <rule ref="category/java/bestpractices.xml/UnusedLocalVariable"/>
+    <rule ref="category/java/bestpractices.xml/UnusedPrivateField"/>
+    <rule ref="category/java/bestpractices.xml/UnusedPrivateMethod"/>
+
+    <!-- 用 equals 比较对象，避免引用比较导致的逻辑错误 -->
+    <rule ref="category/java/errorprone.xml/CompareObjectsWithEquals"/>
+</ruleset>

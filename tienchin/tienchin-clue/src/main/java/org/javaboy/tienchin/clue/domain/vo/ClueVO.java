@@ -2,8 +2,6 @@ package org.javaboy.tienchin.clue.domain.vo;
 
 import org.javaboy.tienchin.common.core.domain.BaseEntity;
 
-import java.time.LocalDateTime;
-
 public class ClueVO extends BaseEntity {
     private String name;
     private String phone;
@@ -12,6 +10,19 @@ public class ClueVO extends BaseEntity {
     private Integer status;
 
     private String owner;
+
+    /**
+     * 只看需要重新转派的线索
+     */
+    private Boolean transfer;
+
+    public Boolean getTransfer() {
+        return transfer;
+    }
+
+    public void setTransfer(Boolean transfer) {
+        this.transfer = transfer;
+    }
 
     public String getOwner() {
         return owner;
